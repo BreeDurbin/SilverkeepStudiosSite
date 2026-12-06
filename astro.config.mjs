@@ -57,8 +57,14 @@ const topics = [
 					items: [
 						'docs/reference/stdlib',
 						{ label: 'Types', items: [{ autogenerate: { directory: 'docs/reference/stdlib/types' } }] },
+						// The library's namespaces (Math); the folder exists only while the library has one.
+						...(generated('stdlib/namespaces')
+							? [{ label: 'Namespaces', items: [{ autogenerate: { directory: 'docs/reference/stdlib/namespaces' } }] }]
+							: []),
 						'docs/reference/stdlib/containers',
 						'docs/reference/stdlib/globals',
+						// The library's enums (ESearchCase); the page exists only while the library has one.
+						...(generated('stdlib/enums.md') ? ['docs/reference/stdlib/enums'] : []),
 					],
 				},
 			]
