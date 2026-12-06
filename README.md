@@ -46,7 +46,8 @@ It's a static [Astro](https://astro.build/) site that uses [Starlight](https://s
 | Tag pages | `/blog/tags/<tag>/` | Every post with that tag. Created automatically once a post uses `tags` | starlight-blog |
 | RSS feed | `/blog/rss.xml` | The devlog feed. Its only link is the RSS icon beside the site title on blog pages; every docs page's `<head>` also advertises it to feed readers | starlight-blog |
 | Docs redirect | `/docs/` | No page of its own: redirects to the Silverscript getting-started page, where every Docs link goes | `redirects` in `astro.config.mjs` |
-| Silverscript topic | `/docs/silverscript/…`, `/docs/reference/silverscript/…` | Getting started, then the generated API reference: one page per API namespace, plus types, enums, globals and containers | Hand-written page plus generated pages |
+| Silverscript topic | `/docs/silverscript/…`, `/docs/reference/silverscript/…` | Getting started, then the generated API reference: one page per API namespace, plus data types (the Silverkeep types), enums, globals and script events | Hand-written page plus generated pages |
+| Standard Library topic | `/docs/reference/stdlib/…` | One generated page per standard library type (FString, FVector, FGuid, ...), plus the containers and the global constants | Generated pages only |
 | Data formats topic | `/docs/data/…`, `/docs/reference/data/…` | Data files overview, then one generated page per TOML data format, each with a downloadable schema | Hand-written page plus generated pages |
 | Console commands topic | `/docs/reference/console/…` | One generated page per custom console command | Generated pages only |
 | Schemas | `/schemas/<name>.schema.toml` | The game's TOML Schema files, linked from each data format page | Copied into `public/schemas/` by the data format renderer |
@@ -133,7 +134,7 @@ SilverkeepStudiosSite/
 
 ```bash
 npm install
-npm run docs:gen        # render all three reference topics from ../Silverkeep
+npm run docs:gen        # render all four reference topics from ../Silverkeep
 npm run dev             # http://localhost:4321/SilverkeepStudiosSite/ (reloads as you edit)
 npm run build           # production build into dist/ (also builds the search index and sitemap)
 npm run preview         # serve dist/ locally
@@ -144,8 +145,9 @@ npm run preview         # serve dist/ locally
 | `dev` | Dev server. Shows draft posts |
 | `build` | Static build into `dist/`. Leaves drafts out |
 | `preview` | Serves the last build |
-| `docs:gen` | Runs the three renderers below |
-| `docs:gen:silverscript` | Silverscript API reference → `src/content/docs/docs/reference/silverscript/` |
+| `docs:gen` | Runs the four renderers below |
+| `docs:gen:silverscript` | Silverscript API reference → `src/content/docs/docs/reference/silverscript/` (standard library types link to the Standard Library topic) |
+| `docs:gen:stdlib` | Standard library reference → `src/content/docs/docs/reference/stdlib/` |
 | `docs:gen:data` | Data format reference → `src/content/docs/docs/reference/data/`, schemas → `public/schemas/` |
 | `docs:gen:console` | Console command reference → `src/content/docs/docs/reference/console/` |
 
@@ -285,11 +287,12 @@ Starlight's [frontmatter reference](https://starlight.astro.build/reference/fron
 
 ## The generated reference
 
-Three reference topics are generated from the Silverkeep repo. Their pages are never edited by hand, and they're gitignored here.
+Four reference topics are generated from the Silverkeep repo. Their pages are never edited by hand, and they're gitignored here.
 
 | Topic | Source in Silverkeep | Renderer (`Tools/DocGen/`) | Output here |
 |---|---|---|---|
-| Silverscript API | `Generated_Documentation/silverscript_api.toml`, written by the `DocsExport` commandlet from the AngelScript bindings and their doc comments | `render_silverscript.py` | `reference/silverscript/` |
+| Silverscript API | `Generated_Documentation/silverscript_api.toml`, written by the `DocsExport` commandlet from the AngelScript bindings and their doc comments, and `silverscript_events.toml` beside it, the events that run scripts (`Systems/Script/ScriptEvents.h`) | `render_silverscript.py` | `reference/silverscript/` (the events on `events.md`) |
+| Standard Library | `Generated_Documentation/silverscript_stdlib.toml`, written by the `DocsExport` commandlet from an engine with only Silverscript's standard library registered (Unreal's types and containers as scripts see them) | `render_stdlib.py` | `reference/stdlib/` |
 | Data formats | `Content/Data/Schemas/*.schema.toml` (hand-written TOML Schemas) | `render_data_formats.py` | `reference/data/` and `public/schemas/` |
 | Console commands | `Generated_Documentation/console_commands.toml`, written by the `ConsoleCommandsExport` commandlet from every `UFUNCTION(Exec)` | `render_console_commands.py` | `reference/console/` |
 
@@ -344,7 +347,7 @@ Then rerun the commandlet and commit the export. `Tools/DocGen/README.md` in Sil
 
 **What it does:**
 1. Checks out this repo, plus a sparse checkout of Silverkeep's `Generated_Documentation`, `Content/Data/Schemas` and `Tools/DocGen`.
-2. Runs the three renderers with Python 3.12.
+2. Runs the four renderers with Python 3.12.
 3. Runs `npm ci` and `npm run build` with Node 22.
 4. Uploads `dist/` and deploys it to GitHub Pages.
 

@@ -4,7 +4,7 @@
 # sent by Silverkeep's .github/workflows/docs.yml), or by hand.
 #
 # Needs the secret SILVERKEEP_READ_TOKEN: a fine-grained token with Contents: read on
-# BreeDurbin/Silverkeep, used to check out the generated exports (Silverscript API, console commands), the schemas
+# BreeDurbin/Silverkeep, used to check out the generated exports (Silverscript API and events, the standard library, console commands), the schemas
 # and the renderers.
 name: Deploy
 
@@ -46,13 +46,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Three generators, one per docs topic (Tools/DocGen/README.md in Silverkeep).
+      # Four generators, one per docs topic (Tools/DocGen/README.md in Silverkeep).
       - name: Generate the Silverscript API reference
         run: >
           python silverkeep/Tools/DocGen/render_silverscript.py
           --api silverkeep/Generated_Documentation/silverscript_api.toml
+          --events silverkeep/Generated_Documentation/silverscript_events.toml
+          --stdlib silverkeep/Generated_Documentation/silverscript_stdlib.toml
           --out src/content/docs/docs/reference/silverscript
           --link-base /SilverkeepStudiosSite/docs/reference/silverscript
+          --stdlib-link-base /SilverkeepStudiosSite/docs/reference/stdlib
+
+      - name: Generate the standard library reference
+        run: >
+          python silverkeep/Tools/DocGen/render_stdlib.py
+          --stdlib silverkeep/Generated_Documentation/silverscript_stdlib.toml
+          --out src/content/docs/docs/reference/stdlib
+          --link-base /SilverkeepStudiosSite/docs/reference/stdlib
 
       - name: Generate the data format reference
         run: >

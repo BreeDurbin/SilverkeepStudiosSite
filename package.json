@@ -7,8 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "docs:gen": "npm run docs:gen:silverscript && npm run docs:gen:data && npm run docs:gen:console",
-    "docs:gen:silverscript": "python3 ../Silverkeep/Tools/DocGen/render_silverscript.py --api ../Silverkeep/Generated_Documentation/silverscript_api.toml --out src/content/docs/docs/reference/silverscript --link-base /SilverkeepStudiosSite/docs/reference/silverscript",
+    "docs:gen": "npm run docs:gen:silverscript && npm run docs:gen:stdlib && npm run docs:gen:data && npm run docs:gen:console",
+    "docs:gen:silverscript": "python3 ../Silverkeep/Tools/DocGen/render_silverscript.py --api ../Silverkeep/Generated_Documentation/silverscript_api.toml --events ../Silverkeep/Generated_Documentation/silverscript_events.toml --stdlib ../Silverkeep/Generated_Documentation/silverscript_stdlib.toml --out src/content/docs/docs/reference/silverscript --link-base /SilverkeepStudiosSite/docs/reference/silverscript --stdlib-link-base /SilverkeepStudiosSite/docs/reference/stdlib",
+    "docs:gen:stdlib": "python3 ../Silverkeep/Tools/DocGen/render_stdlib.py --stdlib ../Silverkeep/Generated_Documentation/silverscript_stdlib.toml --out src/content/docs/docs/reference/stdlib --link-base /SilverkeepStudiosSite/docs/reference/stdlib",
     "docs:gen:data": "python3 ../Silverkeep/Tools/DocGen/render_data_formats.py --schemas ../Silverkeep/Content/Data/Schemas --out src/content/docs/docs/reference/data --link-base /SilverkeepStudiosSite/docs/reference/data --public-out public --schema-url-base /SilverkeepStudiosSite/schemas",
     "docs:gen:console": "python3 ../Silverkeep/Tools/DocGen/render_console_commands.py --commands ../Silverkeep/Generated_Documentation/console_commands.toml --out src/content/docs/docs/reference/console --link-base /SilverkeepStudiosSite/docs/reference/console"
   },

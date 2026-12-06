@@ -10,6 +10,8 @@ import starlightSidebarTopics from 'starlight-sidebar-topics';
 // topic's generated group is left out, and the console commands topic, which is all generated, goes.
 const generated = (page) => existsSync(new URL(`./src/content/docs/docs/reference/${page}`, import.meta.url));
 const hasSilverscript = generated('silverscript/index.md');
+const hasScriptEvents = generated('silverscript/events.md');
+const hasStandardLibrary = generated('stdlib/index.md');
 const hasDataFormats = generated('data/index.md');
 const hasConsoleCommands = generated('console/index.md');
 
@@ -32,19 +34,35 @@ const topics = [
 									items: [{ autogenerate: { directory: 'docs/reference/silverscript/api' } }],
 								},
 								{
-									label: 'Types',
+									label: 'Data Types',
 									collapsed: true,
 									items: [{ autogenerate: { directory: 'docs/reference/silverscript/types' } }],
 								},
 								'docs/reference/silverscript/enums',
 								'docs/reference/silverscript/globals',
-								'docs/reference/silverscript/containers',
+								...(hasScriptEvents ? ['docs/reference/silverscript/events'] : []),
 							],
 						},
 					]
 				: []),
 		],
 	},
+	// The standard library is all generated, so the topic goes when its pages don't exist.
+	...(hasStandardLibrary
+		? [
+				{
+					label: 'Standard Library',
+					link: '/docs/reference/stdlib/',
+					icon: 'open-book',
+					items: [
+						'docs/reference/stdlib',
+						{ label: 'Types', items: [{ autogenerate: { directory: 'docs/reference/stdlib/types' } }] },
+						'docs/reference/stdlib/containers',
+						'docs/reference/stdlib/globals',
+					],
+				},
+			]
+		: []),
 	{
 		label: 'Data formats',
 		link: '/docs/data/overview/',
