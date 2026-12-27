@@ -39,7 +39,7 @@ jobs:
           path: silverkeep
           sparse-checkout: |
             Generated_Documentation
-            Content/Data/Schemas
+            Data/Schemas
             Tools/DocGen
 
       - uses: actions/setup-python@v5
@@ -67,7 +67,7 @@ jobs:
       - name: Generate the data format reference
         run: >
           python silverkeep/Tools/DocGen/render_data_formats.py
-          --schemas silverkeep/Content/Data/Schemas
+          --schemas silverkeep/Data/Schemas
           --out src/content/docs/docs/reference/data
           --link-base /SilverkeepStudiosSite/docs/reference/data
           --public-out public

@@ -12,14 +12,14 @@ Most of Project Silverkeep's rules and content are data, not code. Classes, crea
 
 | Folder | Contents |
 |---|---|
-| `Content/Data/Classes/` | Character classes |
-| `Content/Data/CreatureTypes/` | Creature types: each one's race (if any), type and subtypes. Those marked `playable` are the races offered in character creation |
-| `Content/Data/Feats/General/`, `Content/Data/Feats/Racial/`, `Content/Data/Feats/Class/` | Feats |
-| `Content/Data/Skills/` | Skills |
-| `Content/Data/Creatures/` | Creature templates |
-| `Content/Data/Factions/` | Factions |
-| `Content/Data/Sounds/` | Named sounds, music and ambience |
-| `Modules/<Name>/module.toml` | Modules (campaigns and the main menu) |
+| `Data/Base/Classes/` | Character classes |
+| `Data/Base/CreatureTypes/` | Creature types: each one's race (if any), type and subtypes. Those marked `playable` are the races offered in character creation |
+| `Data/Base/Feats/General/`, `Data/Base/Feats/Racial/`, `Data/Base/Feats/Class/` | Feats |
+| `Data/Base/Skills/` | Skills |
+| `Data/Base/Creatures/` | Creature templates |
+| `Data/Base/Factions/` | Factions |
+| `Data/Base/Sounds/` | Named sounds, music and ambience |
+| `Data/Modules/<id>/module.toml` | Modules (campaigns) |
 
 Each file holds one definition, identified by its `id`. Sound files are the exception: one file can hold many `[[sound]]` entries.
 
@@ -35,4 +35,6 @@ Each format is described by a [TOML Schema](https://tomlschema.org/spec/) file, 
 
 ## Modules and overrides
 
-A module is a self-contained set of content, such as a campaign, described by `Modules/<Name>/module.toml`. The `Override/` folder is reserved for replacing individual files without touching the originals. Both are early scaffolding, and more of the layering will arrive as the toolset does.
+A module is a self-contained set of content, such as a campaign, described by `Data/Modules/<id>/module.toml`. Modules you make in the toolset are in `Documents/Silverkeep/Modules/`, and replace an installed module with the same id.
+
+The game reads its data in layers: `Data/Base/`, then `Data/Override/`, then the module being played, each with the same folders inside. A definition in a higher layer replaces the whole definition with the same id below it, so you can change one without touching the originals.

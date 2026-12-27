@@ -293,7 +293,7 @@ Four reference topics are generated from the Silverkeep repo. Their pages are ne
 |---|---|---|---|
 | Silverscript API | `Generated_Documentation/silverscript_api.toml`, written by the `DocsExport` commandlet from the AngelScript bindings and their doc comments, and `silverscript_events.toml` beside it, the events that run scripts (`Systems/Script/ScriptEvents.h`) | `render_silverscript.py` | `reference/silverscript/` (the events on `events.md`) |
 | Standard Library | `Generated_Documentation/silverscript_stdlib.toml`, written by the `DocsExport` commandlet from an engine with only Silverscript's standard library registered (Unreal's types and containers as scripts see them) | `render_stdlib.py` | `reference/stdlib/` |
-| Data formats | `Content/Data/Schemas/*.schema.toml` (hand-written TOML Schemas) | `render_data_formats.py` | `reference/data/` and `public/schemas/` |
+| Data formats | `Data/Schemas/*.schema.toml` (hand-written TOML Schemas) | `render_data_formats.py` | `reference/data/` and `public/schemas/` |
 | Console commands | `Generated_Documentation/console_commands.toml`, written by the `ConsoleCommandsExport` commandlet from every `UFUNCTION(Exec)` | `render_console_commands.py` | `reference/console/` |
 
 **How the renderers work**
@@ -309,7 +309,7 @@ Four reference topics are generated from the Silverkeep repo. Their pages are ne
 Then rerun the commandlet and commit the export. `Tools/DocGen/README.md` in Silverkeep covers how to write those comments, and the specs that fail while an export is out of date.
 
 **How a change reaches the site**
-1. A push to Silverkeep's `main` that touches `Generated_Documentation/`, `Content/Data/Schemas/` or `Tools/DocGen/` runs Silverkeep's `Docs` workflow.
+1. A push to Silverkeep's `main` that touches `Generated_Documentation/`, `Data/Schemas/` or `Tools/DocGen/` runs Silverkeep's `Docs` workflow.
 2. That workflow checks the schemas parse and tests the renderers.
 3. It then sends a `silverkeep-docs` event to this repo.
 4. That event runs `deploy.yml` here, which regenerates the reference and redeploys.
@@ -346,7 +346,7 @@ Then rerun the commandlet and commit the export. `Tools/DocGen/README.md` in Sil
 - a manual run (Actions → Deploy → Run workflow).
 
 **What it does:**
-1. Checks out this repo, plus a sparse checkout of Silverkeep's `Generated_Documentation`, `Content/Data/Schemas` and `Tools/DocGen`.
+1. Checks out this repo, plus a sparse checkout of Silverkeep's `Generated_Documentation`, `Data/Schemas` and `Tools/DocGen`.
 2. Runs the four renderers with Python 3.12.
 3. Runs `npm ci` and `npm run build` with Node 22.
 4. Uploads `dist/` and deploys it to GitHub Pages.
