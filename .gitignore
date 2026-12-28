@@ -5,6 +5,7 @@ node_modules/
 
 # Generated from the Silverkeep repo by `npm run docs:gen` / the deploy workflow
 src/content/docs/docs/reference/
+src/data/roadmap.json
 public/schemas/
 
 # Logs and local env

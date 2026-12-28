@@ -1,0 +1,53 @@
+---
+// One roadmap bar: what's in the game, what partly works, and the track for what's still to do. The figure beside it carries the
+// numbers; hovering the bar gives all three.
+interface Props {
+	done: number;
+	partly: number;
+	total: number;
+}
+
+const { done, partly, total } = Astro.props;
+const share = (count: number) => `${total ? (100 * count) / total : 0}%`;
+const parts = [`${done} in the game`, partly && `${partly} partly working`, total - done - partly && `${total - done - partly} to do`].filter(Boolean).join(', ');
+---
+
+<span class="bar" role="img" aria-label={parts} title={parts}>
+	{done > 0 && <span class="done" style={{ width: share(done) }} />}
+	{partly > 0 && <span class="partly" style={{ width: share(partly) }} />}
+</span>
+
+<style>
+	.bar {
+		display: flex;
+		gap: 2px;
+		height: 0.625rem;
+		border-radius: 4px;
+		background: var(--palette-sepia-900);
+		overflow: hidden;
+	}
+	.done {
+		background: var(--palette-gold-500);
+	}
+	.partly {
+		background: var(--palette-gold-faded);
+	}
+	.done,
+	.partly {
+		min-width: 3px;
+	}
+	/* Windows' high contrast mode drops the fills, so the bar keeps an outline and its parts keep a colour. */
+	@media (forced-colors: active) {
+		.bar {
+			border: 1px solid CanvasText;
+		}
+		.done {
+			background: Highlight;
+			forced-color-adjust: none;
+		}
+		.partly {
+			background: GrayText;
+			forced-color-adjust: none;
+		}
+	}
+</style>

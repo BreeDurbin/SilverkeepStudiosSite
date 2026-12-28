@@ -201,6 +201,18 @@ pre {
 	border-color: var(--accent);
 }
 
+/* Small phones: four links and the theme button share one row. */
+@media (max-width: 24rem) {
+	.site-header ul {
+		gap: 0;
+	}
+
+	.site-header nav a {
+		padding-inline: 0.35rem;
+		font-size: 0.9375rem;
+	}
+}
+
 /* A moon in dark mode, a sun in light mode, drawn with CSS so no icon font is needed. */
 .theme-icon {
 	width: 1rem;

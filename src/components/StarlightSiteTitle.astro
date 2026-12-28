@@ -1,7 +1,7 @@
 ---
 // Replaces Starlight's site title in the docs and blog header: the title, then, on blog pages only, the devlog's RSS
-// feed (the site's only RSS link; the docs aren't the blog). On narrow screens, where Starlight hides the header's right-hand side, the Home, Blog and Docs
-// links follow here instead (StarlightSocialIcons.astro shows them on wider screens), and the title text gives
+// feed (the site's only RSS link; the docs aren't the blog). On narrow screens, where Starlight hides the header's right-hand side, the Home, Blog, Roadmap
+// and Docs links follow here instead (StarlightSocialIcons.astro shows them on wider screens), and the title text gives
 // way to them.
 import { Icon } from '@astrojs/starlight/components';
 import Default from '@astrojs/starlight/components/SiteTitle.astro';
@@ -50,7 +50,16 @@ const isBlog = Astro.url.pathname.replace(base, '').startsWith('/blog');
 		}
 	}
 	@media (max-width: 36rem) {
-		.title-row :global(.site-title span) {
+		.title-row {
+			gap: 0.6rem;
+		}
+		.title-row :global(.site-title) {
+			display: none;
+		}
+	}
+	/* The smallest phones only have room for the links; feed readers still find the feed from the page itself. */
+	@media (max-width: 22rem) {
+		.rss {
 			display: none;
 		}
 	}

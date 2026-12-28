@@ -1,0 +1,281 @@
+---
+// The roadmap: how much of what's in scope is in the game. src/data/roadmap.json is generated from the scope charts in the Silverkeep
+// repo (`npm run docs:gen:roadmap` locally, the deploy workflow in CI); without it the page says so, and the site still builds.
+import ProgressBar from '../components/ProgressBar.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+type State = 'done' | 'partly' | 'todo';
+interface Tally {
+	done: number;
+	partly: number;
+	total: number;
+}
+interface Row extends Tally {
+	name: string;
+	entries: { name: string; state: State }[];
+}
+interface Section extends Tally {
+	id: string;
+	title: string;
+	about: string;
+	rows: Row[];
+}
+interface Roadmap {
+	as_of: string;
+	sections: Section[];
+}
+
+const [roadmap] = Object.values(import.meta.glob<Roadmap>('../data/roadmap.json', { eager: true, import: 'default' }));
+const sections = roadmap?.sections ?? [];
+const asOf = roadmap?.as_of && new Date(roadmap.as_of);
+const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' });
+
+const states: { state: State; label: string }[] = [
+	{ state: 'done', label: 'In the game' },
+	{ state: 'partly', label: 'Partly working' },
+	{ state: 'todo', label: 'To do' },
+];
+---
+
+<BaseLayout title="Roadmap" description="How much of Project Silverkeep is in the game so far: races, classes, spells, feats, enchantments and unique items.">
+	<div class="container roadmap">
+		<h1>Roadmap</h1>
+		<p class="lead">
+			How much of what we're bringing over from the 3.5 edition SRD is in the game so far, counted from the game's own data and design
+			docs{asOf && <Fragment> on <time datetime={roadmap.as_of}>{dateFormat.format(asOf)}</time></Fragment>}. What's on the list can still change.
+		</p>
+
+		{sections.length === 0 && <p>This build has no roadmap data. Run <code>npm run docs:gen:roadmap</code> to generate it.</p>}
+
+		{
+			sections.length > 0 && (
+				<Fragment>
+					<ul class="legend">
+						{states.map(({ state, label }) => (
+							<li>
+								<span class={`swatch ${state}`} aria-hidden="true" />
+								{label}
+							</li>
+						))}
+					</ul>
+
+					<ul class="overview">
+						{sections.map((section) => (
+							<li>
+								<a class="line" href={`#${section.id}`}>
+									<span class="name">{section.title}</span>
+									<ProgressBar {...section} />
+									<span class="figure">
+										{section.done} of {section.total}
+									</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</Fragment>
+			)
+		}
+
+		{
+			sections.map((section) => (
+				<section id={section.id} aria-labelledby={`${section.id}-title`}>
+					<h2 id={`${section.id}-title`}>{section.title}</h2>
+					<p class="about">{section.about}</p>
+					{section.rows.map((row) => (
+						<details>
+							<summary class="line">
+								<span class="name">{row.name}</span>
+								<ProgressBar {...row} />
+								<span class="figure">
+									{row.done} of {row.total}
+								</span>
+							</summary>
+							<div class="entries">
+								{states.map(({ state, label }) => {
+									const names = row.entries.filter((entry) => entry.state === state);
+									return (
+										names.length > 0 && (
+											<div>
+												<h3>
+													<span class={`swatch ${state}`} aria-hidden="true" />
+													{label} ({names.length})
+												</h3>
+												<ul>
+													{names.map((entry) => (
+														<li>{entry.name}</li>
+													))}
+												</ul>
+											</div>
+										)
+									);
+								})}
+							</div>
+						</details>
+					))}
+				</section>
+			))
+		}
+	</div>
+</BaseLayout>
+
+<style>
+	/* Both classes, to win over .container's own width and padding (site.css). */
+	.container.roadmap {
+		max-width: 60rem;
+		padding-top: 3rem;
+	}
+
+	h1 {
+		font-size: clamp(2rem, 5vw, 2.75rem);
+		margin: 0 0 0.75rem;
+	}
+
+	.lead {
+		max-width: 42rem;
+		margin: 0 0 2rem;
+	}
+
+	section {
+		padding-top: 3rem;
+		scroll-margin-top: 1rem;
+	}
+
+	h2 {
+		font-size: 1.5rem;
+		margin: 0;
+	}
+
+	.about {
+		color: var(--text-muted);
+		margin: 0.25rem 0 0.75rem;
+	}
+
+	.legend,
+	.overview,
+	.entries ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		margin-bottom: 0.75rem;
+		color: var(--text-muted);
+		font-size: 0.9rem;
+	}
+
+	.swatch {
+		display: inline-block;
+		width: 0.75rem;
+		height: 0.75rem;
+		margin-right: 0.3rem;
+		border-radius: 3px;
+		background: var(--palette-sepia-900);
+	}
+
+	.swatch.todo {
+		box-shadow: inset 0 0 0 1px var(--panel-border);
+	}
+
+	.swatch.done {
+		background: var(--palette-gold-500);
+	}
+
+	.swatch.partly {
+		background: var(--palette-gold-faded);
+	}
+
+	/* A row: its name, its bar and its figure, with every bar on the page the same length. */
+	.line {
+		display: grid;
+		grid-template-columns: 1.25rem 13rem 1fr 5.5rem;
+		align-items: center;
+		column-gap: 0.5rem;
+		padding: 0.5rem 0;
+		border-bottom: 1px solid var(--panel-border);
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.name {
+		grid-column: 2;
+	}
+
+	.figure {
+		text-align: right;
+		color: var(--text-strong);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.line:hover .name {
+		color: var(--accent);
+	}
+
+	summary {
+		cursor: pointer;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* The arrow that says a row opens. */
+	summary::before {
+		content: '';
+		width: 0.4rem;
+		height: 0.4rem;
+		border: solid var(--text-muted);
+		border-width: 0 2px 2px 0;
+		transform: rotate(-45deg);
+		transition: transform 0.15s ease;
+	}
+
+	details[open] > summary::before {
+		transform: rotate(45deg);
+	}
+
+	.entries {
+		padding: 0.5rem 0 1.25rem 1.75rem;
+		border-bottom: 1px solid var(--panel-border);
+		font-size: 0.95rem;
+	}
+
+	.entries h3 {
+		font-family: inherit;
+		font-size: 0.95rem;
+		letter-spacing: 0;
+		margin: 0.75rem 0 0.35rem;
+	}
+
+	.entries ul {
+		columns: 15rem;
+		column-gap: 1.5rem;
+	}
+
+	.entries li {
+		break-inside: avoid;
+	}
+
+	/* No room for a name beside its bar: the bar goes under both the name and the figure. */
+	@media (max-width: 40rem) {
+		.line {
+			grid-template-columns: 1.25rem 1fr auto;
+			row-gap: 0.35rem;
+		}
+
+		.line :global(.bar) {
+			grid-column: 2 / -1;
+			grid-row: 2;
+		}
+
+		.figure {
+			grid-column: 3;
+			grid-row: 1;
+		}
+	}
+</style>

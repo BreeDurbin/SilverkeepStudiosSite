@@ -15,9 +15,10 @@ http://localhost:4321/SilverkeepStudiosSite/admin/index.html
 //Make changes then commit and push to github to deploy them.
 ```
 
-The Project Silverkeep website. It has three parts:
+The Project Silverkeep website. It has four parts:
 - a landing page;
 - a devlog;
+- a roadmap, counted from the game's own data;
 - the modding documentation, much of it generated straight from the game.
 
 It's a static [Astro](https://astro.build/) site that uses [Starlight](https://starlight.astro.build/) for the docs and the devlog. It deploys to GitHub Pages at **https://breedurbin.github.io/SilverkeepStudiosSite/**.
@@ -29,6 +30,7 @@ It's a static [Astro](https://astro.build/) site that uses [Starlight](https://s
 - [Writing a devlog post](#writing-a-devlog-post)
 - [Writing a docs page](#writing-a-docs-page)
 - [The generated reference](#the-generated-reference)
+- [The roadmap](#the-roadmap)
 - [Styling and theme](#styling-and-theme)
 - [Deployment](#deployment)
 - [Changing the URL](#changing-the-url)
@@ -45,6 +47,7 @@ It's a static [Astro](https://astro.build/) site that uses [Starlight](https://s
 | Devlog post | `/blog/<slug>/` | One post, with date, reading time, tags and previous/next links | `src/content/docs/blog/<slug>.md(x)` |
 | Tag pages | `/blog/tags/<tag>/` | Every post with that tag. Created automatically once a post uses `tags` | starlight-blog |
 | RSS feed | `/blog/rss.xml` | The devlog feed. Its only link is the RSS icon beside the site title on blog pages; every docs page's `<head>` also advertises it to feed readers | starlight-blog |
+| Roadmap | `/roadmap/` | How much of what's in scope is in the game: races, classes, spells, feats, enchantments and unique items. A row opens to list what's in, what partly works and what's still to do | `src/pages/roadmap.astro` with `BaseLayout`, from generated data |
 | Docs redirect | `/docs/` | No page of its own: redirects to the Silverscript getting-started page, where every Docs link goes | `redirects` in `astro.config.mjs` |
 | Silverscript topic | `/docs/silverscript/…`, `/docs/reference/silverscript/…` | Getting started, then the generated API reference: one page per API namespace, plus data types (the Silverkeep types), enums, globals and script events | Hand-written page plus generated pages |
 | Standard Library topic | `/docs/reference/stdlib/…` | One generated page per standard library type (FString, FVector, FGuid, ...), plus the containers and the global constants | Generated pages only |
@@ -54,10 +57,10 @@ It's a static [Astro](https://astro.build/) site that uses [Starlight](https://s
 | 404 | any missing page | Starlight's not-found page | Starlight |
 
 **Features across the site**
-- **Search.** The search box in the docs header searches every docs page and every devlog post ([Pagefind](https://pagefind.app/), built in by Starlight). The landing page isn't indexed.
+- **Search.** The search box in the docs header searches every docs page and every devlog post ([Pagefind](https://pagefind.app/), built in by Starlight). The landing page and the roadmap aren't indexed.
 - **Sidebar topics.** Each docs topic has its own sidebar, switched at the top of the sidebar ([starlight-sidebar-topics](https://github.com/HiDeoo/starlight-sidebar-topics)). Devlog pages use the blog's sidebar instead.
 - **Light and dark themes.** Both use the game's palette.
-  - The landing page has its own toggle; the docs and devlog use Starlight's theme picker.
+  - The landing page and the roadmap have their own toggle; the docs and devlog use Starlight's theme picker.
   - Both read and write the same `starlight-theme` key in local storage, so the choice carries across the whole site.
   - With nothing chosen, the site follows the system setting.
 - **Code highlighting.** [Expressive Code](https://expressive-code.com/) (built into Starlight) highlights code in docs and posts; the landing page uses Astro's `<Code>`. Script samples are marked `cpp`, because there's no AngelScript grammar yet.
@@ -67,8 +70,8 @@ It's a static [Astro](https://astro.build/) site that uses [Starlight](https://s
   - Devlog posts also carry structured data that marks them as blog posts for search engines (starlight-blog).
   - No page has a preview image yet.
 - **Header navigation.**
-  - Landing page: Home, Blog and Docs, plus the theme toggle.
-  - Docs and devlog: on the left, the site title, plus the devlog's RSS icon on blog pages only; in the middle, search; on the right, Home, Blog and Docs (styled like the landing page's links, the current section highlighted), then the theme picker. On narrow screens, where Starlight hides the right-hand side, Home, Blog and Docs move beside the RSS icon and the title text is hidden to make room.
+  - Landing page and roadmap: Home, Blog, Roadmap and Docs, plus the theme toggle.
+  - Docs and devlog: on the left, the site title, plus the devlog's RSS icon on blog pages only; in the middle, search; on the right, Home, Blog, Roadmap and Docs (styled like the landing page's links, the current section highlighted), then the theme picker. On narrow screens, where Starlight hides the right-hand side, the links move beside the RSS icon and the title is hidden to make room. On phones they shrink with the screen, and the narrowest (352px and under) hide the RSS icon.
 
 ---
 
@@ -101,14 +104,17 @@ SilverkeepStudiosSite/
 └── src/
     ├── content.config.ts       The docs collection: Starlight's schema extended with starlight-blog's frontmatter
     ├── components/
-    │   ├── SiteLinks.astro             Home, Blog and Docs links for the docs and blog header
+    │   ├── ProgressBar.astro           One bar on the roadmap
+    │   ├── SiteLinks.astro             Home, Blog, Roadmap and Docs links for the docs and blog header
     │   ├── StarlightSiteTitle.astro    Header left: site title, RSS icon on blog pages (and the links on narrow screens)
     │   └── StarlightSocialIcons.astro  Header right, before the theme picker: the links on wider screens
+    ├── data/                   (generated, gitignored) roadmap.json, the roadmap's numbers
     ├── routeData.ts            Starlight route middleware: drops starlight-blog's RSS link from the blog sidebar
     ├── layouts/
-    │   └── BaseLayout.astro    The landing page's layout: head metadata, header, footer, theme toggle
+    │   └── BaseLayout.astro    The landing page's and the roadmap's layout: head metadata, header, footer, theme toggle
     ├── pages/
-    │   └── index.astro         Landing page
+    │   ├── index.astro         Landing page
+    │   └── roadmap.astro       Roadmap
     ├── styles/
     │   ├── fonts.css           Cinzel display font (Google Fonts) as --font-display
     │   ├── site.css            Landing page palette and styles
@@ -134,7 +140,7 @@ SilverkeepStudiosSite/
 
 ```bash
 npm install
-npm run docs:gen        # render all four reference topics from ../Silverkeep
+npm run docs:gen        # render the four reference topics and the roadmap's data from ../Silverkeep
 npm run dev             # http://localhost:4321/SilverkeepStudiosSite/ (reloads as you edit)
 npm run build           # production build into dist/ (also builds the search index and sitemap)
 npm run preview         # serve dist/ locally
@@ -145,15 +151,17 @@ npm run preview         # serve dist/ locally
 | `dev` | Dev server. Shows draft posts |
 | `build` | Static build into `dist/`. Leaves drafts out |
 | `preview` | Serves the last build |
-| `docs:gen` | Runs the four renderers below |
+| `docs:gen` | Runs the five renderers below |
 | `docs:gen:silverscript` | Silverscript API reference → `src/content/docs/docs/reference/silverscript/` (standard library types link to the Standard Library topic) |
 | `docs:gen:stdlib` | Standard library reference → `src/content/docs/docs/reference/stdlib/` |
 | `docs:gen:data` | Data format reference → `src/content/docs/docs/reference/data/`, schemas → `public/schemas/` |
 | `docs:gen:console` | Console command reference → `src/content/docs/docs/reference/console/` |
+| `docs:gen:roadmap` | The roadmap's numbers → `src/data/roadmap.json` |
 
 The site builds without `docs:gen`:
 - the generated groups are left out of the Silverscript and Data formats topics;
-- the Console commands topic, which is all generated, is left out entirely.
+- the Console commands topic, which is all generated, is left out entirely;
+- the roadmap says it has no data.
 
 That makes it quick to work on the landing page or the devlog.
 
@@ -309,10 +317,22 @@ Four reference topics are generated from the Silverkeep repo. Their pages are ne
 Then rerun the commandlet and commit the export. `Tools/DocGen/README.md` in Silverkeep covers how to write those comments, and the specs that fail while an export is out of date.
 
 **How a change reaches the site**
-1. A push to Silverkeep's `main` that touches `Generated_Documentation/`, `Data/Schemas/` or `Tools/DocGen/` runs Silverkeep's `Docs` workflow.
-2. That workflow checks the schemas parse and tests the renderers.
+1. A push to Silverkeep's `main` that touches `Generated_Documentation/`, `Data/Schemas/`, `Tools/DocGen/`, or what [the roadmap](#the-roadmap) counts runs Silverkeep's `Docs` workflow.
+2. That workflow checks the schemas parse, tests the renderers and runs them on the real data.
 3. It then sends a `silverkeep-docs` event to this repo.
-4. That event runs `deploy.yml` here, which regenerates the reference and redeploys.
+4. That event runs `deploy.yml` here, which regenerates the reference and the roadmap, and redeploys.
+
+---
+
+## The roadmap
+
+The numbers on `/roadmap/` are never typed here. `render_roadmap.py` in Silverkeep counts them from two places, and writes `src/data/roadmap.json` (gitignored):
+- **the scope charts**, `Docs/Scope/*.toml`: everything in scope, and what the engine still lacks for each entry;
+- **the game's data**, `Data/Base`: which spells, feats, items and enchantments exist.
+
+So adding a spell's file, or marking a gap built in `Docs/Scope/gaps.toml`, moves the page with the next push to Silverkeep's `main`. The page's date is that of Silverkeep's latest commit. Only names and states leave the charts, not their notes or plans. `Tools/DocGen/README.md` in Silverkeep says what counts as done.
+
+To add a section, such as creatures, add it to `SECTIONS` in `render_roadmap.py`. The page shows whatever sections the data has.
 
 ---
 
@@ -346,8 +366,8 @@ Then rerun the commandlet and commit the export. `Tools/DocGen/README.md` in Sil
 - a manual run (Actions → Deploy → Run workflow).
 
 **What it does:**
-1. Checks out this repo, plus a sparse checkout of Silverkeep's `Generated_Documentation`, `Data/Schemas` and `Tools/DocGen`.
-2. Runs the four renderers with Python 3.12.
+1. Checks out this repo, plus a sparse checkout of Silverkeep's `Generated_Documentation`, `Data/Schemas`, `Tools/DocGen`, `Docs/Scope` and the `Data/Base` folders the roadmap counts.
+2. Runs the five renderers with Python 3.12.
 3. Runs `npm ci` and `npm run build` with Node 22.
 4. Uploads `dist/` and deploys it to GitHub Pages.
 
@@ -376,7 +396,7 @@ Update all of them if the site moves, for example to a custom domain, which woul
 | Problem | Cause and fix |
 |---|---|
 | Build fails saying a page doesn't belong to any topic | A new docs page isn't in the `topics` array in `astro.config.mjs`. Add it to a topic (see [Writing a docs page](#writing-a-docs-page)) |
-| The reference or Console commands topic is missing locally | Run `npm run docs:gen`. It needs `../Silverkeep` |
+| The reference or Console commands topic is missing locally, or the roadmap has no data | Run `npm run docs:gen`. It needs `../Silverkeep` |
 | A renderer refuses to write its output folder | The folder has no `.generated-by-docgen` marker, so the renderer won't empty it. Move any hand-written files out, delete the folder and rerun |
 | A link works in dev but 404s on the live site, or the reverse | The link is missing the `/SilverkeepStudiosSite` base path. Use a relative link or the full path |
 | A post doesn't appear | It has `draft: true`, a bad `date`, or isn't in `src/content/docs/blog/`. Drafts only show in `npm run dev` |

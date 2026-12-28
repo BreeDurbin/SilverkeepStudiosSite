@@ -1,5 +1,5 @@
 ---
-// Layout for the landing page. The docs and the blog (starlight-blog) use Starlight's own layout; both share the palette,
+// Layout for the landing page and the roadmap. The docs and the blog (starlight-blog) use Starlight's own layout; both share the palette,
 // the fonts and the light/dark choice (stored under Starlight's `starlight-theme` key).
 import '../styles/fonts.css';
 import '../styles/palette.css';
@@ -21,6 +21,7 @@ const path = Astro.url.pathname.replace(base, '') || '/';
 const nav = [
 	{ href: `${base}/`, label: 'Home', current: path === '/' },
 	{ href: `${base}/blog/`, label: 'Blog', current: false },
+	{ href: `${base}/roadmap/`, label: 'Roadmap', current: path.startsWith('/roadmap') },
 	{ href: `${base}/docs/silverscript/getting-started/`, label: 'Docs', current: false },
 ];
 ---
@@ -88,7 +89,7 @@ const nav = [
 			<div class="container footer-row">
 				<p>© {new Date().getFullYear()} Silverkeep Studios</p>
 				<p>
-					<a href={`${base}/blog/`}>Blog</a> · <a href={`${base}/docs/silverscript/getting-started/`}>Docs</a>
+					<a href={`${base}/blog/`}>Blog</a> · <a href={`${base}/roadmap/`}>Roadmap</a> · <a href={`${base}/docs/silverscript/getting-started/`}>Docs</a>
 				</p>
 			</div>
 		</footer>

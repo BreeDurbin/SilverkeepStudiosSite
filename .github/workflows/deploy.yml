@@ -4,8 +4,8 @@
 # sent by Silverkeep's .github/workflows/docs.yml), or by hand.
 #
 # Needs the secret SILVERKEEP_READ_TOKEN: a fine-grained token with Contents: read on
-# BreeDurbin/Silverkeep, used to check out the generated exports (Silverscript API and events, the standard library, console commands), the schemas
-# and the renderers.
+# BreeDurbin/Silverkeep, used to check out the generated exports (Silverscript API and events, the standard library, console commands), the schemas,
+# the renderers, and the scope charts and game data the roadmap counts.
 name: Deploy
 
 on:
@@ -41,6 +41,11 @@ jobs:
             Generated_Documentation
             Data/Schemas
             Tools/DocGen
+            Docs/Scope
+            Data/Base/Feats
+            Data/Base/Items
+            Data/Base/Rules
+            Data/Base/Spells
 
       - uses: actions/setup-python@v5
         with:
@@ -79,6 +84,14 @@ jobs:
           --commands silverkeep/Generated_Documentation/console_commands.toml
           --out src/content/docs/docs/reference/console
           --link-base /SilverkeepStudiosSite/docs/reference/console
+
+      - name: Generate the roadmap
+        run: >
+          python silverkeep/Tools/DocGen/render_roadmap.py
+          --scope silverkeep/Docs/Scope
+          --data silverkeep/Data/Base
+          --out src/data/roadmap.json
+          --as-of "$(git -C silverkeep log -1 --format=%cs)"
 
       - uses: actions/setup-node@v4
         with:
