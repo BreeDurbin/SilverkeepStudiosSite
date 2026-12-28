@@ -47,7 +47,7 @@ It's a static [Astro](https://astro.build/) site that uses [Starlight](https://s
 | Devlog post | `/blog/<slug>/` | One post, with date, reading time, tags and previous/next links | `src/content/docs/blog/<slug>.md(x)` |
 | Tag pages | `/blog/tags/<tag>/` | Every post with that tag. Created automatically once a post uses `tags` | starlight-blog |
 | RSS feed | `/blog/rss.xml` | The devlog feed. Its only link is the RSS icon beside the site title on blog pages; every docs page's `<head>` also advertises it to feed readers | starlight-blog |
-| Roadmap | `/roadmap/` | How much of what's in scope is in the game: races, classes, spells, feats, enchantments and unique items. A row opens to list what's in, what partly works and what's still to do | `src/pages/roadmap.astro` with `BaseLayout`, from generated data |
+| Roadmap | `/roadmap/` | How much of what's in scope is in the game: races, classes, spells, feats, enchantments, unique items and what Silverscript can do. A row opens to list what's in, what partly works and what's still to do | `src/pages/roadmap.astro` with `BaseLayout`, from generated data |
 | Docs redirect | `/docs/` | No page of its own: redirects to the Silverscript getting-started page, where every Docs link goes | `redirects` in `astro.config.mjs` |
 | Silverscript topic | `/docs/silverscript/…`, `/docs/reference/silverscript/…` | Getting started, then the generated API reference: one page per API namespace, plus data types (the Silverkeep types), enums, globals and script events | Hand-written page plus generated pages |
 | Standard Library topic | `/docs/reference/stdlib/…` | One generated page per standard library type (FString, FVector, FGuid, ...), plus the containers and the global constants | Generated pages only |
@@ -326,11 +326,12 @@ Then rerun the commandlet and commit the export. `Tools/DocGen/README.md` in Sil
 
 ## The roadmap
 
-The numbers on `/roadmap/` are never typed here. `render_roadmap.py` in Silverkeep counts them from two places, and writes `src/data/roadmap.json` (gitignored):
+The numbers on `/roadmap/` are never typed here. `render_roadmap.py` in Silverkeep counts them from three places, and writes `src/data/roadmap.json` (gitignored):
 - **the scope charts**, `Docs/Scope/*.toml`: everything in scope, and what the engine still lacks for each entry;
-- **the game's data**, `Data/Base`: which spells, feats, items and enchantments exist.
+- **the game's data**, `Data/Base`: which spells, feats, items and enchantments exist;
+- **the generated Silverscript reference**, `Generated_Documentation/`: which functions and events scripts have.
 
-So adding a spell's file, or marking a gap built in `Docs/Scope/gaps.toml`, moves the page with the next push to Silverkeep's `main`. The page's date is that of Silverkeep's latest commit. Only names and states leave the charts, not their notes or plans. `Tools/DocGen/README.md` in Silverkeep says what counts as done.
+So adding a spell's file, rerunning `DocsExport` after binding a planned function, or marking a gap built in `Docs/Scope/gaps.toml` moves the page with the next push to Silverkeep's `main`. The page's date is that of Silverkeep's latest commit. Only names and states leave the charts, not their notes or plans. `Tools/DocGen/README.md` in Silverkeep says what counts as done.
 
 To add a section, such as creatures, add it to `SECTIONS` in `render_roadmap.py`. The page shows whatever sections the data has.
 

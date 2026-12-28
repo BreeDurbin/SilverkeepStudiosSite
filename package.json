@@ -12,7 +12,7 @@
     "docs:gen:stdlib": "python3 ../Silverkeep/Tools/DocGen/render_stdlib.py --stdlib ../Silverkeep/Generated_Documentation/silverscript_stdlib.toml --out src/content/docs/docs/reference/stdlib --link-base /SilverkeepStudiosSite/docs/reference/stdlib",
     "docs:gen:data": "python3 ../Silverkeep/Tools/DocGen/render_data_formats.py --schemas ../Silverkeep/Data/Schemas --out src/content/docs/docs/reference/data --link-base /SilverkeepStudiosSite/docs/reference/data --public-out public --schema-url-base /SilverkeepStudiosSite/schemas",
     "docs:gen:console": "python3 ../Silverkeep/Tools/DocGen/render_console_commands.py --commands ../Silverkeep/Generated_Documentation/console_commands.toml --out src/content/docs/docs/reference/console --link-base /SilverkeepStudiosSite/docs/reference/console",
-    "docs:gen:roadmap": "python3 ../Silverkeep/Tools/DocGen/render_roadmap.py --scope ../Silverkeep/Docs/Scope --data ../Silverkeep/Data/Base --out src/data/roadmap.json --as-of $(git -C ../Silverkeep log -1 --format=%cs)"
+    "docs:gen:roadmap": "python3 ../Silverkeep/Tools/DocGen/render_roadmap.py --scope ../Silverkeep/Docs/Scope --data ../Silverkeep/Data/Base --reference ../Silverkeep/Generated_Documentation --out src/data/roadmap.json --as-of $(git -C ../Silverkeep log -1 --format=%cs)"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.7",

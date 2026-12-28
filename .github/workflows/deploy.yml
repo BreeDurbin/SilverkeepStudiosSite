@@ -90,6 +90,7 @@ jobs:
           python silverkeep/Tools/DocGen/render_roadmap.py
           --scope silverkeep/Docs/Scope
           --data silverkeep/Data/Base
+          --reference silverkeep/Generated_Documentation
           --out src/data/roadmap.json
           --as-of "$(git -C silverkeep log -1 --format=%cs)"
 

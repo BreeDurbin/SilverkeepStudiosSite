@@ -37,12 +37,13 @@ const states: { state: State; label: string }[] = [
 ];
 ---
 
-<BaseLayout title="Roadmap" description="How much of Project Silverkeep is in the game so far: races, classes, spells, feats, enchantments and unique items.">
+<BaseLayout title="Roadmap" description="How much of Project Silverkeep is built so far: races, classes, spells, feats, enchantments, unique items and what module scripts can do.">
 	<div class="container roadmap">
 		<h1>Roadmap</h1>
 		<p class="lead">
-			How much of what we're bringing over from the 3.5 edition SRD is in the game so far, counted from the game's own data and design
-			docs{asOf && <Fragment> on <time datetime={roadmap.as_of}>{dateFormat.format(asOf)}</time></Fragment>}. What's on the list can still change.
+			How much of the game is built so far: what we're bringing over from the 3.5 edition SRD, and what Silverscript, its scripting API,
+			can do. It's counted from the game's own data and docs{asOf && <Fragment> on <time datetime={roadmap.as_of}>{dateFormat.format(asOf)}</time></Fragment>},
+			and what's on the list can still change.
 		</p>
 
 		{sections.length === 0 && <p>This build has no roadmap data. Run <code>npm run docs:gen:roadmap</code> to generate it.</p>}
